@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Financial Records</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <h2>💰 Finance Dashboard</h2>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-btn">Dashboard</a>
+            <a href="records.html" class="nav-btn">Records</a>
+            <span id="usersLink"></span>
+            <span id="userInfo" style="font-size:14px; margin-right:10px;"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>Financial Records</h2>
+            <span id="addBtn"></span>
+        </div>
+
+        <div class="form-card" id="formCard" style="display:none">
+            <h3 id="formTitle">Add New Record</h3>
+            <input type="number" id="amount" placeholder="Amount" />
+            <select id="type">
+                <option value="INCOME">Income</option>
+                <option value="EXPENSE">Expense</option>
+            </select>
+            <input type="text" id="category" placeholder="Category" />
+            <input type="date" id="date" />
+            <input type="text" id="notes" placeholder="Notes" />
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-small btn-green" onclick="saveRecord()">Save</button>
+                <button class="btn btn-small btn-red" onclick="closeForm()">Cancel</button>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Amount</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Notes</th>
+                    <th id="actionsHeader"></th>
+                </tr>
+            </thead>
+            <tbody id="recordsTable"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8080';
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        const username = localStorage.getItem('username');
+        let editId = null;
+
+        if (!token) window.location.href = 'index.html';
+
+        document.getElementById('userInfo').textContent = `👤 ${username} (${role})`;
+
+        if (role === 'ADMIN') {
+            document.getElementById('usersLink').innerHTML = '<a href="users.html" class="nav-btn">Users</a>';
+        }
+
+        const canEdit = role === 'ADMIN' || role === 'ANALYST';
+        const canDelete = role === 'ADMIN';
+
+        if (canEdit) {
+            document.getElementById('addBtn').innerHTML = '<button class="btn btn-small" onclick="openForm()">+ Add Record</button>';
+            document.getElementById('actionsHeader').textContent = 'Actions';
+        }
+
+        function openForm() {
+            editId = null;
+            document.getElementById('formTitle').textContent = 'Add New Record';
+            document.getElementById('amount').value = '';
+            document.getElementById('type').value = 'INCOME';
+            document.getElementById('category').value = '';
+            document.getElementById('date').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('formCard').style.display = 'block';
+        }
+
+        function closeForm() {
+            document.getElementById('formCard').style.display = 'none';
+            editId = null;
+        }
+
+        async function loadRecords() {
+            try {
+                const res = await fetch(`${API}/api/records`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const records = await res.json();
+                const tbody = document.getElementById('recordsTable');
+                tbody.innerHTML = '';
+
+                records.forEach(r => {
+                    let actions = '';
+                    if (canEdit) actions += `<button class="btn btn-small btn-orange" onclick="editRecord(${r.id}, '${r.amount}', '${r.type}', '${r.category}', '${r.date}', '${r.notes}')">Edit</button>`;
+                    if (canDelete) actions += `<button class="btn btn-small btn-red" onclick="deleteRecord(${r.id})">Delete</button>`;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>₹ ${r.amount}</td>
+                            <td class="${r.type === 'INCOME' ? 'income' : 'expense'}">${r.type}</td>
+                            <td>${r.category || '-'}</td>
+                            <td>${r.date || '-'}</td>
+                            <td>${r.notes || '-'}</td>
+                            <td>${actions}</td>
+                        </tr>`;
+                });
+            } catch (err) {
+                console.error('Failed to load records', err);
+            }
+        }
+
+        function editRecord(id, amount, type, category, date, notes) {
+            editId = id;
+            document.getElementById('formTitle').textContent = 'Edit Record';
+            document.getElementById('amount').value = amount;
+            document.getElementById('type').value = type;
+            document.getElementById('category').value = category;
+            document.getElementById('date').value = date;
+            document.getElementById('notes').value = notes;
+            document.getElementById('formCard').style.display = 'block';
+        }
+
+        async function saveRecord() {
+            const body = {
+                amount: document.getElementById('amount').value,
+                type: document.getElementById('type').value,
+                category: document.getElementById('category').value,
+                date: document.getElementById('date').value,
+                notes: document.getElementById('notes').value
+            };
+
+            try {
+                const url = editId ? `${API}/api/records/${editId}` : `${API}/api/records`;
+                const method = editId ? 'PUT' : 'POST';
+
+                await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                closeForm();
+                loadRecords();
+            } catch (err) {
+                alert('Failed to save record');
+            }
+        }
+
+        async function deleteRecord(id) {
+            if (!confirm('Delete this record?')) return;
+            await fetch(`${API}/api/records/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadRecords();
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        loadRecords();
+    </script>
+</body>
+</html>

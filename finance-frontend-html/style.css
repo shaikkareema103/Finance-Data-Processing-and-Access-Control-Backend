@@ -1,0 +1,156 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background-color: #f0f2f5;
+}
+
+.navbar {
+    background-color: #1a73e8;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.navbar h2 { margin: 0; }
+
+.nav-links { display: flex; gap: 10px; align-items: center; }
+
+.nav-btn {
+    background: transparent;
+    color: white;
+    border: 1px solid white;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.nav-btn:hover { background: rgba(255,255,255,0.2); }
+
+.logout-btn {
+    background: #f44336;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.container { padding: 30px; }
+
+.card {
+    background: white;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    width: 380px;
+    margin: 80px auto;
+}
+
+.card h2 { text-align: center; color: #1a73e8; margin-bottom: 5px; }
+.card h3 { text-align: center; color: #333; margin-bottom: 20px; }
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    background: #1a73e8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn:hover { background: #1557b0; }
+
+.btn-green { background: #4CAF50; }
+.btn-red { background: #f44336; }
+.btn-orange { background: #ff9800; }
+.btn-small {
+    width: auto;
+    padding: 6px 12px;
+    font-size: 13px;
+    margin: 2px;
+}
+
+.error { color: red; text-align: center; margin-bottom: 10px; }
+.success { color: green; text-align: center; margin-bottom: 10px; }
+.link { text-align: center; margin-top: 15px; font-size: 14px; }
+.link a { color: #1a73e8; }
+
+.summary-cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    padding: 20px 30px;
+    border-radius: 10px;
+    color: white;
+    min-width: 200px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.summary-card h3 { margin-bottom: 10px; font-size: 16px; }
+.summary-card p { font-size: 28px; font-weight: bold; margin: 0; }
+
+.green { background: #4CAF50; }
+.red { background: #f44336; }
+.blue { background: #1a73e8; }
+.purple { background: #9c27b0; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+thead { background: #1a73e8; color: white; }
+th, td { padding: 12px 15px; text-align: left; }
+tr { border-bottom: 1px solid #eee; }
+tr:hover { background: #f9f9f9; }
+
+.form-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.page-header h2 { color: #333; }
+
+.income { color: green; font-weight: bold; }
+.expense { color: red; font-weight: bold; }
+.active-status { color: green; font-weight: bold; }
+.inactive-status { color: red; font-weight: bold; }

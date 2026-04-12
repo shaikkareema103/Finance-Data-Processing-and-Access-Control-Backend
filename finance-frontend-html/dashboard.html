@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Finance Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <h2>💰 Finance Dashboard</h2>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-btn">Dashboard</a>
+            <a href="records.html" class="nav-btn">Records</a>
+            <span id="usersLink"></span>
+            <span id="userInfo" style="font-size:14px; margin-right:10px;"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 style="color:#333; margin-bottom:20px;">Dashboard Summary</h2>
+        <div class="summary-cards">
+            <div class="summary-card green">
+                <h3>Total Income</h3>
+                <p id="totalIncome">₹ 0.00</p>
+            </div>
+            <div class="summary-card red">
+                <h3>Total Expenses</h3>
+                <p id="totalExpenses">₹ 0.00</p>
+            </div>
+            <div class="summary-card blue">
+                <h3>Net Balance</h3>
+                <p id="netBalance">₹ 0.00</p>
+            </div>
+        </div>
+
+        <h3 style="color:#333; margin-bottom:15px;">Category Wise Totals</h3>
+        <div class="summary-cards" id="categoryCards"></div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8080';
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        const username = localStorage.getItem('username');
+
+        if (!token) window.location.href = 'index.html';
+
+        document.getElementById('userInfo').textContent = `👤 ${username} (${role})`;
+
+        if (role === 'ADMIN') {
+            document.getElementById('usersLink').innerHTML = '<a href="users.html" class="nav-btn">Users</a>';
+        }
+
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${API}/api/dashboard/summary`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                document.getElementById('totalIncome').textContent = `₹ ${(data.totalIncome || 0).toFixed(2)}`;
+                document.getElementById('totalExpenses').textContent = `₹ ${(data.totalExpenses || 0).toFixed(2)}`;
+                document.getElementById('netBalance').textContent = `₹ ${(data.netBalance || 0).toFixed(2)}`;
+
+                const categoryCards = document.getElementById('categoryCards');
+                categoryCards.innerHTML = '';
+                if (data.categoryWiseTotals) {
+                    Object.entries(data.categoryWiseTotals).forEach(([cat, amount]) => {
+                        categoryCards.innerHTML += `
+                            <div class="summary-card purple">
+                                <h3>${cat}</h3>
+                                <p>₹ ${amount.toFixed(2)}</p>
+                            </div>`;
+                    });
+                }
+            } catch (err) {
+                console.error('Failed to load dashboard', err);
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

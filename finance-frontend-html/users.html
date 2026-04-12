@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <h2>💰 Finance Dashboard</h2>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-btn">Dashboard</a>
+            <a href="records.html" class="nav-btn">Records</a>
+            <a href="users.html" class="nav-btn">Users</a>
+            <span id="userInfo" style="font-size:14px; margin-right:10px;"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 style="color:#333; margin-bottom:20px;">User Management</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8080';
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        const username = localStorage.getItem('username');
+
+        if (!token || role !== 'ADMIN') window.location.href = 'index.html';
+
+        document.getElementById('userInfo').textContent = `👤 ${username} (${role})`;
+
+        async function loadUsers() {
+            try {
+                const res = await fetch(`${API}/api/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const users = await res.json();
+                const tbody = document.getElementById('usersTable');
+                tbody.innerHTML = '';
+
+                users.forEach(u => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${u.username}</td>
+                            <td>${u.email}</td>
+                            <td>
+                                <select onchange="updateRole(${u.id}, this.value)">
+                                    <option ${u.role === 'VIEWER' ? 'selected' : ''}>VIEWER</option>
+                                    <option ${u.role === 'ANALYST' ? 'selected' : ''}>ANALYST</option>
+                                    <option ${u.role === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                                </select>
+                            </td>
+                            <td class="${u.active ? 'active-status' : 'inactive-status'}">${u.active ? 'Active' : 'Inactive'}</td>
+                            <td>
+                                <button class="btn btn-small btn-orange" onclick="toggleStatus(${u.id})">${u.active ? 'Deactivate' : 'Activate'}</button>
+                                <button class="btn btn-small btn-red" onclick="deleteUser(${u.id})">Delete</button>
+                            </td>
+                        </tr>`;
+                });
+            } catch (err) {
+                console.error('Failed to load users', err);
+            }
+        }
+
+        async function updateRole(id, role) {
+            await fetch(`${API}/api/users/${id}/role?role=${role}`, {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadUsers();
+        }
+
+        async function toggleStatus(id) {
+            await fetch(`${API}/api/users/${id}/toggle-status`, {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadUsers();
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Delete this user?')) return;
+            await fetch(`${API}/api/users/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadUsers();
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        loadUsers();
+    </script>
+</body>
+</html>
